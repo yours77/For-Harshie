@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For Harshita</title>
+    <style>
+        /* RESET & BASICS */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #fce4ec; /* Light pink background */
+            text-align: center;
+            overflow: hidden; /* Prevents scrolling */
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .container {
+            position: relative;
+            width: 90%; /* Fits mobile width */
+            max-width: 600px; /* Limits tablet width */
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .page {
+            display: none; /* Hidden by default */
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.5s ease-in-out;
+            width: 100%;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        .handwritten {
+            font-family: 'Brush Script MT', cursive;
+            color: #d81b60;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        /* Responsive Text Sizes */
+        h1 { font-size: 3rem; }
+        h2 { font-size: 2.2rem; }
+        p { 
+            font-size: 1.2rem; 
+            color: #555; 
+            line-height: 1.6; 
+            margin: 10px 0;
+        }
+
+        /* Buttons optimized for Touch */
+        .btn {
+            background-color: #d81b60;
+            color: white;
+            border: none;
+            padding: 15px 40px; /* Larger padding for touch */
+            font-size: 1.3rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Loading Bar Styles */
+        .loading-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            height: 25px;
+            margin-top: 20px;
+            overflow: hidden;
+            border: 2px solid white;
+        }
+
+        #bar {
+            width: 0%;
+            height: 100%;
+            background-color: #d81b60;
+            transition: width 3s linear;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Card Style for One-by-One Pickup Lines */
+        .quote-box {
+            background: white;
+            padding: 30px 20px;
+            border-radius: 20px;
+            margin: 10px 0;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(216, 27, 96, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        .quote-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* TABLET & MOBILE ADJUSTMENTS */
+        @media (max-width: 600px) {
+            h1 { font-size: 2.5rem; }
+            h2 { font-size: 1.8rem; }
+            p { font-size: 1.1rem; }
+            .btn { width: 100%; padding: 15px 0; } /* Full width buttons on phone */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <div class="page active" id="p1">
+            <h1 class="handwritten">Hey Harshita!</h1>
+            <p>I have a special question for you...</p>
+            <p>But first, we need to enter the lobby.</p>
+            <button class="btn" onclick="startLoading()">Start Game ❤️</button>
+        </div>
+
+        <div class="page" id="p2">
+            <h2 class="handwritten">Connecting...</h2>
+            <div class="loading-container">
+                <div id="bar"></div>
+            </div>
+            <p id="load-status" style="margin-top: 15px;">Waiting for player...</p>
+        </div>
+
+        <div class="page" id="p3">
+            <h2 class="handwritten">The Story</h2>
+            <p>We met in a game. We never had a date.</p>
+            <p>We don't even have a photo together.</p>
+            <p>But you became my favorite teammate in real life.</p>
+            <button class="btn" onclick="showPage(4)">Open Inventory 🎒</button>
+        </div>
+
+        <div class="page" id="p4">
+            <h2 class="handwritten" id="loot-title">Item #1</h2>
+            
+            <div class="quote-box" id="line-card">
+                </div>
+
+            <button class="btn" onclick="nextLine()" id="next-btn">Next Loot ➡️</button>
+        </div>
+
+        <div class="page" id="p5">
+            <h2 class="handwritten">So, Harshita...</h2>
+            <h3 style="color: #555;">Will you be my Valentine?</h3>
+            
+            <button class="btn" onclick="showPage(6)">YES! ❤️</button>
+            <button id="noBtn" class="btn" ontouchstart="moveButton(this)" onmouseover="moveButton(this)">No</button>
+        </div>
+
+        <div class="page" id="p6">
+            <h1 class="handwritten" style="font-size: 3.5rem;">BOOYAH! 🏆</h1>
+            <p>You've made <b>Me</b> the luckiest guy tonight 😭.</p>
+            <div style="font-size: 4rem; margin-top:20px;"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // DATA: The Pickup Lines
+        const lines = [
+            {
+                icon: "💊",
+                title: "Are you a Med Kit?",
+                text: "Because you're the healing I need after the battle throughout the day."
+            },
+            {
+                icon: "🎒",
+                title: "ARE YOU A Level 3 Backpack?",
+                text: "Because you carry all my love."
+            },
+            {
+                icon: "🏃‍♀️",
+                title: "Is your name Kelly?",
+                text: "Because you make my heart beat faster."
+            },
+            {
+                icon: "🔫",
+                title: "Are You An Evo Gun Skin?",
+                text: "Because you're one in a million."
+            }
+        ];
+
+        let currentLineIndex = 0;
+
+        function showPage(num) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('p' + num).classList.add('active');
+
+            // Reset Line Index when entering Page 4
+            if (num === 4) {
+                currentLineIndex = 0;
+                updateLineDisplay();
+            }
+        }
+
+        // Function to show lines one by one
+        function updateLineDisplay() {
+            const card = document.getElementById('line-card');
+            const btn = document.getElementById('next-btn');
+            const data = lines[currentLineIndex];
+
+            // Update Content
+            card.innerHTML = `
+                <span class="quote-icon">${data.icon}</span>
+                <strong style="color: #d81b60; font-size: 1.4rem; display:block; margin-bottom:10px;">${data.title}</strong>
+                <span style="color: #555;">${data.text}</span>
+            `;
+
+            // Update Title
+            document.getElementById('loot-title').innerText = `Loot Item #${currentLineIndex + 1}`;
+
+            // Check if it's the last item
+            if (currentLineIndex === lines.length - 1) {
+                btn.innerText = "One last thing... ❤️";
+                // Next click goes to Page 5
+                btn.onclick = function() { showPage(5); };
+            } else {
+                btn.innerText = "Next Loot ➡️";
+                btn.onclick = nextLine;
+            }
+        }
+
+        function nextLine() {
+            currentLineIndex++;
+            if (currentLineIndex < lines.length) {
+                updateLineDisplay();
+            }
+        }
+
+        function startLoading() {
+            showPage(2);
+            document.getElementById('bar').style.width = '100%';
+            setTimeout(() => {
+                document.getElementById('load-status').innerText = "Match Found! ❤️";
+                setTimeout(() => showPage(3), 1000);
+            }, 3000);
+        }
+
+        // Updated Runaway Button Logic for Mobile/Tablet
+        function moveButton(btn) {
+            // Get screen dimensions
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+            
+            // Get button dimensions
+            const btnWidth = btn.offsetWidth;
+            const btnHeight = btn.offsetHeight;
+
+            // Calculate safe random position (keep inside screen)
+            const x = Math.random() * (screenWidth - btnWidth - 20); // 20px padding
+            const y = Math.random() * (screenHeight - btnHeight - 20);
+            
+            btn.style.position = 'fixed';
+            btn.style.left = x + 'px';
+            btn.style.top = y + 'px';
+        }
+    </script>
+</body>
+</html>
